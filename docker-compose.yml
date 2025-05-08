@@ -9,8 +9,8 @@ services:
     restart: always 
     volumes:
         - ./postgresql:/var/lib/postgresql/data
-    networks:
-        - pishtazteb-network
+    # networks:
+    #     - pishtazteb-network
 
   odoo18:
     image: odoo:18.0
@@ -36,8 +36,8 @@ services:
       - ./addons:/mnt/extra-addons
       - ./etc:/etc/odoo
     restart: always             # run as a service
-    networks:
-        - pishtazteb-network
+    # networks:
+    #     - pishtazteb-network
 
   nginx:
     image: nginx:latest
@@ -51,13 +51,13 @@ services:
     volumes:
         - ./nginx/ssl/:/etc/nginx/ssl
         - ./nginx/nginx.conf:/etc/nginx/nginx.conf
-    networks:
-        - pishtazteb-network
+    # networks:
+    #     - pishtazteb-network
 
-networks:
-  pishtazteb-network:
-    driver: bridge
-    ipam:
-      config:
-        - subnet: "10.5.0.0/16"
-          gateway: "10.5.0.1"
+# networks:
+#   pishtazteb-network:
+#     driver: bridge
+#     ipam:
+#       config:
+#         - subnet: "10.5.0.0/16"
+#           gateway: "10.5.0.1"
