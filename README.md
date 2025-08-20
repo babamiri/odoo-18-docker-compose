@@ -1,89 +1,100 @@
-# Installing Odoo 18.0 with one command (Supports multiple Odoo instances on one server).
+# Odoo 18.0 Docker Compose Setup
+
+A production-ready Docker Compose setup for Odoo 18.0 with PostgreSQL 17, Nginx reverse proxy, and SSL support.
 
 ## Quick Installation
 
-Install [docker](https://docs.docker.com/get-docker/) and [docker-compose](https://docs.docker.com/compose/install/) yourself, then run the following to set up first Odoo instance @ `localhost:10018` (default master password: `minhng.info`):
+1. Install [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/)
 
-``` bash
-curl -s https://raw.githubusercontent.com/minhng92/odoo-18-docker-compose/master/run.sh | bash -s odoo-one 10018 20018
-```
-and/or run the following to set up another Odoo instance @ `localhost:11018` (default master password: `minhng.info`):
-
-``` bash
-curl -s https://raw.githubusercontent.com/minhng92/odoo-18-docker-compose/master/run.sh | bash -s odoo-two 11018 21018
+2. Clone this repository:
+```bash
+git clone <repository-url>
+cd odoo-18-docker-compose
 ```
 
-Some arguments:
-* First argument (**odoo-one**): Odoo deploy folder
-* Second argument (**10018**): Odoo port
-* Third argument (**20018**): live chat port
-
-If `curl` is not found, install it:
-
-``` bash
-$ sudo apt-get install curl
-# or
-$ sudo yum install curl
+3. Set up environment variables:
+```bash
+cp .env.example .env
+# Edit .env file with your configuration
 ```
 
-<p>
-<img src="screenshots/odoo-18-docker-compose.gif" width="100%">
-</p>
-
-## Usage
-
-Start the container:
-``` sh
-docker-compose up
-```
-Then open `localhost:10018` to access Odoo 18.
-
-- **If you get any permission issues**, change the folder permission to make sure that the container is able to access the directory:
-
-``` sh
-$ sudo chmod -R 777 addons
-$ sudo chmod -R 777 etc
-$ sudo chmod -R 777 postgresql
-```
-
-- If you want to start the server with a different port, change **10018** to another value in **docker-compose.yml** inside the parent dir:
-
-```
-ports:
- - "10018:8069"
-```
-
-- To run Odoo container in detached mode (be able to close terminal without stopping Odoo):
-
-```
+4. Start the services:
+```bash
 docker-compose up -d
 ```
 
-- To Use a restart policy, i.e. configure the restart policy for a container, change the value related to **restart** key in **docker-compose.yml** file to one of the following:
-   - `no` =	Do not automatically restart the container. (the default)
-   - `on-failure[:max-retries]` =	Restart the container if it exits due to an error, which manifests as a non-zero exit code. Optionally, limit the number of times the Docker daemon attempts to restart the container using the :max-retries option.
-  - `always` =	Always restart the container if it stops. If it is manually stopped, it is restarted only when Docker daemon restarts or the container itself is manually restarted. (See the second bullet listed in restart policy details)
-  - `unless-stopped`	= Similar to always, except that when the container is stopped (manually or otherwise), it is not restarted even after Docker daemon restarts.
-```
- restart: always             # run as a service
+5. Access Odoo at `http://localhost:10018`
+
+## Development Environment
+
+For development purposes, you can use the development configuration:
+
+```bash
+docker-compose -f '.\docker-compose -dev.yml' up -d
 ```
 
-- To increase maximum number of files watching from 8192 (default) to **524288**. In order to avoid error when we run multiple Odoo instances. This is an *optional step*. These commands are for Ubuntu user:
+## Environment Configuration
 
+The project uses environment variables for configuration. Copy `.env.example` to `.env` and modify the values:
+
+```bash
+cp .env.example .env
 ```
-$ if grep -qF "fs.inotify.max_user_watches" /etc/sysctl.conf; then echo $(grep -F "fs.inotify.max_user_watches" /etc/sysctl.conf); else echo "fs.inotify.max_user_watches = 524288" | sudo tee -a /etc/sysctl.conf; fi
-$ sudo sysctl -p    # apply new config immediately
-``` 
+
+### Key Environment Variables:
+
+- `POSTGRES_USER`: Database username (default: odoo)
+- `POSTGRES_PASSWORD`: Database password (default: odoo18@2024)
+- `POSTGRES_DB`: Database name (default: postgres)
+- `ODOO_ADMIN_PASSWORD`: Odoo admin password (default: welcome1)
+- `DB_HOST`: Database host (default: db)
+
+## Usage
+
+Start the services:
+```bash
+docker-compose up -d
+```
+
+
+## SSL
+replace private and public key in nginx/ssl folder
 
 ## Custom addons
 
 The **addons/** folder contains custom addons. Just put your custom addons if you have any.
 
+## Enterprise and Custom Development Modules
+
+If you have enterprise modules or custom developed modules, you should place them in the **addons/** folder. First create a subfolder, then place your modules inside it.
+
+```bash
+mkdir addons
+```
+
+## Project Structure
+
+```
+odoo-18-docker-compose/
+├── addons/                    # Custom and enterprise modules
+├── docker-compose.yml         # Production configuration
+├── docker-compose-dev.yml     # Development configuration
+├── entrypoint.sh              # Container entrypoint script
+│   ├── odoo.conf              # Odoo configuration
+│   ├── requirements.txt       # Python dependencies
+├── nginx/                     # Nginx configuration
+│   ├── nginx.conf             # Nginx main config
+│   └── ssl/                   # SSL certificates
+├── postgresql/                # PostgreSQL data
+└── README.md                  # This file
+```
+
 ## Odoo configuration & log
 
 * To change Odoo configuration, edit file: **etc/odoo.conf**.
 * Log file: **etc/odoo-server.log**
-* Default database password (**admin_passwd**) is `minhng.info`, please change it @ [etc/odoo.conf#L60](/etc/odoo.conf#L60)
+* Default database password (**admin_passwd**) is `cubic.info`, please change it @ [etc/odoo.conf#L60](/etc/odoo.conf#L60)
+
 
 ## Odoo container management
 
@@ -128,20 +139,3 @@ server {
 * odoo:18
 * postgres:17
 
-## Odoo 18.0 screenshots after successful installation.
-
-<p align="center">
-<img src="screenshots/odoo-18-welcome-screenshot.png" width="50%">
-</p>
-
-<p>
-<img src="screenshots/odoo-18-apps-screenshot.png" width="100%">
-</p>
-
-<p>
-<img src="screenshots/odoo-18-sales-screen.png" width="100%">
-</p>
-
-<p>
-<img src="screenshots/odoo-18-product-form.png" width="100%">
-</p>
