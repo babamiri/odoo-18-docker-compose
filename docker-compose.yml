@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17-alpine    
+    image: postgres:18.0
     user: root
     expose:
       - 5432
@@ -12,7 +12,7 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}      
     restart: always 
     volumes:
-        - ./postgresql:/var/lib/postgresql/data
+        - ./postgresql:/var/lib/postgresql
 
   odoo18:
     image: odoo:18.0
@@ -27,15 +27,14 @@ services:
     env_file:
       - .env
     tty: true
-    # command: sh -c "chmod +x /entrypoint.sh && /entrypoint.sh"
     environment:
       - HOST=${DB_HOST}
       - USER=${POSTGRES_USER}
       - PASSWORD=${POSTGRES_PASSWORD}
       - PIP_BREAK_SYSTEM_PACKAGES=${PIP_BREAK_SYSTEM_PACKAGES}
       - ODOO_ADMIN_PASSWORD=${ODOO_ADMIN_PASSWORD}
+      - DB_PORT=${DB_PORT}
     volumes:
-      - ./entrypoint.sh:/entrypoint.sh
       - ./addons:/mnt/extra-addons
       - ./etc:/etc/odoo
     restart: always
